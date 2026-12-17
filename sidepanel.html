@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>网页阅读 · Web Reader</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="wr-header">
+    <div class="wr-brand">
+      <span class="wr-logo" aria-hidden="true">读</span>
+      <span class="wr-title" data-i18n="appTitle">网页阅读</span>
+    </div>
+    <div class="wr-header-actions">
+      <button id="btnUiLang" class="wr-chip" type="button" title="界面语言 / Interface language">English</button>
+      <button id="btnSettings" class="wr-chip" type="button" data-i18n="settings">设置</button>
+    </div>
+  </header>
+
+  <section id="settingsPanel" class="wr-card wr-settings" hidden>
+    <div class="wr-settings-head">
+      <h2 data-i18n="settingsTitle">设置</h2>
+      <span id="saveNote" class="wr-meta"></span>
+    </div>
+    <label class="wr-field">
+      <span data-i18n="baseUrl">接口地址</span>
+      <input id="inBaseUrl" type="url" spellcheck="false" autocomplete="off">
+    </label>
+    <label class="wr-field">
+      <span data-i18n="model">模型</span>
+      <input id="inModel" type="text" spellcheck="false" autocomplete="off">
+    </label>
+    <label class="wr-field">
+      <span data-i18n="apiKey">API Key</span>
+      <span class="wr-key-row">
+        <input id="inApiKey" type="password" spellcheck="false" autocomplete="off">
+        <button id="btnShowKey" class="wr-btn wr-btn-small" type="button" data-i18n="showKey">显示</button>
+      </span>
+    </label>
+    <div class="wr-hint" data-i18n="saveKeyHint">密钥只保存在本机浏览器存储中。</div>
+    <div class="wr-hint" data-i18n="siteAccessHint">读不了某些网站时：打开 edge://extensions → 网页阅读 → 详情 → 站点访问权限，选「在所有站点上」；PDF 和 Edge 内置页面无法读取。</div>
+    <label class="wr-field">
+      <span data-i18n="systemPrompt">系统提示词</span>
+      <textarea id="inSystemPrompt" rows="3" spellcheck="false"></textarea>
+    </label>
+    <div class="wr-field">
+      <span data-i18n="answerLang">回答语言</span>
+      <div class="wr-row">
+        <button id="btnAnswerLang" class="wr-btn" type="button">中文</button>
+      </div>
+    </div>
+
+    <details class="wr-group">
+      <summary data-i18n="appearanceTitle">颜色与透明度</summary>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="themeColor">主题色</span>
+        <input id="inThemeColor" type="color" value="#F5F6F8">
+        <input id="inThemeColorHex" class="wr-hex" type="text" maxlength="7" value="#F5F6F8" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="presetLabel">预设色</span>
+        <div class="wr-swatches" data-preset="themeColor"></div>
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="textColor">文字色</span>
+        <input id="inTextColor" type="color" value="#1F2328">
+        <input id="inTextColorHex" class="wr-hex" type="text" maxlength="7" value="#1F2328" spellcheck="false" autocomplete="off">
+        <label class="wr-check wr-check-small"><input id="chkTextAuto" type="checkbox" checked><span data-i18n="textAuto">自动</span></label>
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="presetLabel">预设色</span>
+        <div class="wr-swatches" data-preset="textColor"></div>
+      </div>
+      <div class="wr-field">
+        <span><span data-i18n="bgAlpha">背景不透明度</span> <span id="lbBgAlpha" class="wr-meta">100%</span></span>
+        <input id="rngBgAlpha" type="range" min="15" max="100" step="1" value="100">
+      </div>
+      <div class="wr-field">
+        <span><span data-i18n="textAlpha">文字不透明度</span> <span id="lbTextAlpha" class="wr-meta">100%</span></span>
+        <input id="rngTextAlpha" type="range" min="20" max="100" step="1" value="100">
+      </div>
+      <div class="wr-field">
+        <span><span data-i18n="edgeAlpha">边框不透明度</span> <span id="lbEdgeAlpha" class="wr-meta">100%</span></span>
+        <input id="rngEdgeAlpha" type="range" min="0" max="100" step="1" value="100">
+      </div>
+      <div class="wr-hint" data-i18n="appearanceHint">背景、文字、边框的不透明度各自独立；文字色可点「自动」跟随主题。</div>
+    </details>
+
+    <details class="wr-group">
+      <summary data-i18n="toastTitle">回答弹窗</summary>
+      <label class="wr-check"><input id="chkToast" type="checkbox"><span data-i18n="toastEnable">用弹窗显示回答</span></label>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="toastPos">位置</span>
+        <select id="selToastPos">
+          <option value="br" data-i18n="posBr">右下</option>
+          <option value="bl" data-i18n="posBl">左下</option>
+          <option value="tr" data-i18n="posTr">右上</option>
+          <option value="tl" data-i18n="posTl">左上</option>
+        </select>
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="toastSeconds">消失时间</span>
+        <input id="inToastSeconds" class="wr-num" type="number" min="0" max="600" step="1" value="8">
+        <span class="wr-meta" data-i18n="secondsUnit">秒后自动关闭（0 = 不自动关闭；按住拖动时暂停计时）</span>
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="toastSize">宽度 / 高度</span>
+        <input id="inToastW" class="wr-num" type="number" min="200" max="900" step="10" value="420">
+        <span class="wr-meta">×</span>
+        <input id="inToastH" class="wr-num" type="number" min="120" max="800" step="10" value="280">
+      </div>
+      <div class="wr-field">
+        <span><span data-i18n="toastOpacity">不透明度</span> <span id="lbToastOpacity" class="wr-meta">92%</span></span>
+        <input id="rngToastOpacity" type="range" min="30" max="100" step="1" value="92">
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="toastBg">底色</span>
+        <input id="inToastBg" type="color" value="#1F2430">
+        <input id="inToastBgHex" class="wr-hex" type="text" maxlength="7" value="#1F2430" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="presetLabel">预设色</span>
+        <div class="wr-swatches" data-preset="toastBg"></div>
+      </div>
+      <div class="wr-hint" data-i18n="toastHint">开启后，提问的流式回答会同时显示在当前网页的弹窗里。</div>
+    </details>
+
+    <details class="wr-group">
+      <summary data-i18n="ocrTitle">图片文字（OCR）</summary>
+      <label class="wr-check"><input id="chkAutoOcr" type="checkbox"><span data-i18n="ocrAuto">读取整页时同时识别图片文字</span></label>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="ocrLang">识别语言</span>
+        <select id="selOcrLang">
+          <option value="chi_sim+eng" data-i18n="ocrLangZhEn">中文 + 英文</option>
+          <option value="chi_sim" data-i18n="ocrLangZh">中文</option>
+          <option value="eng">English</option>
+        </select>
+      </div>
+      <div class="wr-row">
+        <span class="wr-label" data-i18n="ocrMax">最多图片数</span>
+        <input id="inOcrMax" class="wr-num" type="number" min="1" max="12" step="1" value="6">
+      </div>
+      <div class="wr-hint" data-i18n="ocrHint">本地识别（Tesseract），图片不会上传；首次使用需加载语言包，可能稍慢。</div>
+    </details>
+  </section>
+
+  <main class="wr-main">
+    <div class="wr-toolbar">
+      <button id="btnReadPage" class="wr-btn wr-btn-primary" type="button" data-i18n="readPage">读取整页</button>
+      <button id="btnReadSelection" class="wr-btn" type="button" data-i18n="readSelection">读取选中</button>
+      <label class="wr-check">
+        <input id="chkAuto" type="checkbox">
+        <span data-i18n="autoAnswer">读后即答</span>
+      </label>
+    </div>
+    <div class="wr-toolbar wr-toolbar-2">
+      <button id="btnFloat" class="wr-btn" type="button" data-i18n="float">页面悬浮窗</button>
+      <button id="btnRegion" class="wr-btn" type="button" data-i18n="regionButton">框选识别</button>
+      <button id="btnOcr" class="wr-btn" type="button" data-i18n="ocrButton">识别图片文字</button>
+      <span id="pageInfo" class="wr-info" data-i18n="noPage">尚未读取网页</span>
+    </div>
+
+    <div class="wr-section">
+      <div class="wr-section-head">
+        <span data-i18n="pageText">网页文字</span>
+        <span id="textMeta" class="wr-meta"></span>
+      </div>
+      <textarea id="pageText" class="wr-textarea wr-page-text" spellcheck="false" data-i18n-ph="textPh"></textarea>
+    </div>
+
+    <div class="wr-section wr-question">
+      <div class="wr-section-head">
+        <span data-i18n="question">问题</span>
+      </div>
+      <div class="wr-ask-row">
+        <input id="question" type="text" spellcheck="false" data-i18n-ph="questionPh">
+        <button id="btnAsk" class="wr-btn wr-btn-primary" type="button" data-i18n="ask">提问</button>
+        <button id="btnStop" class="wr-btn" type="button" data-i18n="stop" hidden>停止</button>
+      </div>
+    </div>
+
+    <div class="wr-section wr-answer">
+      <div class="wr-section-head">
+        <span data-i18n="answer">回答</span>
+        <span class="wr-head-btns">
+          <button id="btnCopyAnswer" class="wr-btn wr-btn-small" type="button" data-i18n="copyAnswer">复制回答</button>
+          <button id="btnClear" class="wr-btn wr-btn-small" type="button" data-i18n="clear">清空</button>
+        </span>
+      </div>
+      <textarea id="answer" class="wr-textarea wr-answer-text" readonly spellcheck="false" data-i18n-ph="answerPh"></textarea>
+    </div>
+
+    <div id="status" class="wr-status" role="status"></div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="theme.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

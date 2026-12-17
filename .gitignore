@@ -1,0 +1,12 @@
+﻿# local settings / secrets
+settings.json
+.env
+.env.*
+
+# local artifacts
+*.log
+*.zip
+node_modules/
+.probe/
+.DS_Store
+Thumbs.db
